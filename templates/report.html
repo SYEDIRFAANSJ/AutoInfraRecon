@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AutoInfraRecon — Per-IP Reconnaissance Report">
+    <title>AutoInfraRecon — {{ ip }}</title>
+    <style>{{ css }}</style>
+</head>
+<body>
+
+<header class="header">
+    <h1>🔍 {{ ip }} — Reconnaissance Report</h1>
+    <span class="meta">
+        Hostname: {{ summary.hostname or 'Unknown' }} &nbsp;|&nbsp;
+        Generated: {{ generated_at }}
+    </span>
+</header>
+
+<section class="stats-grid">
+    <div class="stat-card {{ 'green' if summary.alive else 'red' }}">
+        <div class="label">Status</div>
+        <div class="value">{{ 'Up' if summary.alive else 'Down' }}</div>
+    </div>
+    <div class="stat-card blue">
+        <div class="label">Open Ports</div>
+        <div class="value">{{ summary.ports | length }}</div>
+    </div>
+    <div class="stat-card cyan">
+        <div class="label">TLS</div>
+        <div class="value">{{ summary.tls_version or '—' }}</div>
+    </div>
+    <div class="stat-card purple">
+        <div class="label">OS Guess</div>
+        <div class="value" style="font-size: 1rem;">{{ summary.os_guess or '—' }}</div>
+    </div>
+</section>
+
+<section class="table-container">
+    <h2>Port &amp; Service Details</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Port</th>
+                <th>Service</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for port in summary.ports %}
+            <tr>
+                <td>{{ port }}</td>
+                <td>{{ summary.services.get(port, '—') if summary.services else '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2">No open ports detected.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="table-container">
+    <h2>HTTP / HTTPS / TLS</h2>
+    <table>
+        <thead>
+            <tr><th>Property</th><th>Value</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>HTTP</td><td>{{ summary.http or '—' }}</td></tr>
+            <tr><td>HTTPS</td><td>{{ summary.https or '—' }}</td></tr>
+            <tr><td>TLS Version</td><td>{{ summary.tls_version or '—' }}</td></tr>
+            <tr><td>Cipher</td><td>{{ summary.cipher or '—' }}</td></tr>
+            <tr><td>Certificate Subject</td><td>{{ summary.certificate or '—' }}</td></tr>
+            <tr><td>Certificate Issuer</td><td>{{ summary.certificate_issuer or '—' }}</td></tr>
+            <tr><td>Banner</td><td>{{ summary.banner or '—' }}</td></tr>
+            <tr><td>Server Header</td><td>{{ summary.server_header or '—' }}</td></tr>
+            <tr><td>HTTP Title</td><td>{{ summary.http_title or '—' }}</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="table-container">
+    <h2>Observations</h2>
+    {% if summary.possible_observations %}
+    <ul class="obs-list">
+        {% for o in summary.possible_observations %}
+        <li>{{ o }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p style="color: var(--text-secondary);">No observations recorded.</p>
+    {% endif %}
+</section>
+
+<section class="table-container">
+    <h2>Raw Output Files</h2>
+    <table>
+        <thead><tr><th>File</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td><a href="./ping.txt">ping.txt</a></td><td>Ping results</td></tr>
+            <tr><td><a href="./host.txt">host.txt</a></td><td>Reverse DNS (host)</td></tr>
+            <tr><td><a href="./dig.txt">dig.txt</a></td><td>Reverse DNS (dig)</td></tr>
+            <tr><td><a href="./nmap_full.txt">nmap_full.txt</a></td><td>Full TCP scan</td></tr>
+            <tr><td><a href="./service_detection.txt">service_detection.txt</a></td><td>Service detection</td></tr>
+            <tr><td><a href="./version_trace.txt">version_trace.txt</a></td><td>Version trace</td></tr>
+            <tr><td><a href="./http_scripts.txt">http_scripts.txt</a></td><td>HTTP NSE scripts</td></tr>
+            <tr><td><a href="./curl_http.txt">curl_http.txt</a></td><td>Curl HTTP</td></tr>
+            <tr><td><a href="./curl_https.txt">curl_https.txt</a></td><td>Curl HTTPS</td></tr>
+            <tr><td><a href="./openssl.txt">openssl.txt</a></td><td>OpenSSL TLS</td></tr>
+            <tr><td><a href="./netcat.txt">netcat.txt</a></td><td>Netcat HTTP</td></tr>
+            <tr><td><a href="./os.txt">os.txt</a></td><td>OS detection</td></tr>
+            <tr><td><a href="./traceroute.txt">traceroute.txt</a></td><td>Traceroute</td></tr>
+            <tr><td><a href="./tracepath.txt">tracepath.txt</a></td><td>Tracepath</td></tr>
+            <tr><td><a href="./summary.json">summary.json</a></td><td>Parsed summary</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<footer class="footer">
+    <a href="../report.html">← Back to Dashboard</a> &nbsp;|&nbsp;
+    AutoInfraRecon — For Authorized Penetration Testing Only
+</footer>
+
+</body>
+</html>

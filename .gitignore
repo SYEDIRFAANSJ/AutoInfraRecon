@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+.env/
+
+# IDE
+.vscode/
+.idea/
+
+# Output directories (generated at runtime)
+reports/
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db

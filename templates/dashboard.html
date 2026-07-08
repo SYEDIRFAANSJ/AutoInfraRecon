@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AutoInfraRecon — External Infrastructure Reconnaissance Dashboard">
+    <title>AutoInfraRecon — Dashboard</title>
+    <style>{{ css }}</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <h1>🔍 AutoInfraRecon — Reconnaissance Dashboard</h1>
+    <span class="meta">Generated: {{ generated_at }}</span>
+</header>
+
+<!-- Stats Cards -->
+<section class="stats-grid">
+    <div class="stat-card blue">
+        <div class="label">Hosts Scanned</div>
+        <div class="value">{{ stats.total }}</div>
+    </div>
+    <div class="stat-card green">
+        <div class="label">Reachable</div>
+        <div class="value">{{ stats.reachable }}</div>
+    </div>
+    <div class="stat-card green">
+        <div class="label">HTTP Working</div>
+        <div class="value">{{ stats.http_ok }}</div>
+    </div>
+    <div class="stat-card cyan">
+        <div class="label">HTTPS Working</div>
+        <div class="value">{{ stats.https_ok }}</div>
+    </div>
+    <div class="stat-card red">
+        <div class="label">TLS Failures</div>
+        <div class="value">{{ stats.tls_fail }}</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="label">Connection Resets</div>
+        <div class="value">{{ stats.conn_reset }}</div>
+    </div>
+    <div class="stat-card purple">
+        <div class="label">Unknown Services</div>
+        <div class="value">{{ stats.unknown_svc }}</div>
+    </div>
+</section>
+
+<!-- Results Table -->
+<section class="table-container">
+    <h2>Scan Results</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>IP Address</th>
+                <th>Hostname</th>
+                <th>Alive</th>
+                <th>Open Ports</th>
+                <th>HTTP</th>
+                <th>HTTPS</th>
+                <th>TLS</th>
+                <th>Certificate</th>
+                <th>Banner</th>
+                <th>Observations</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in summaries %}
+            <tr>
+                <td><a href="./{{ s.ip }}/" title="Open report folder">{{ s.ip }}</a></td>
+                <td>{{ s.hostname or '—' }}</td>
+                <td>
+                    {% if s.alive %}
+                        <span class="badge ok">Up</span>
+                    {% else %}
+                        <span class="badge error">Down</span>
+                    {% endif %}
+                </td>
+                <td>{{ s.ports | join(', ') if s.ports else '—' }}</td>
+                <td>
+                    {% if s.http and s.http not in ('no_response',) %}
+                        {% if s.http | int(-1) >= 200 and s.http | int(-1) < 400 %}
+                            <span class="badge ok">{{ s.http }}</span>
+                        {% elif s.http | int(-1) >= 400 %}
+                            <span class="badge warn">{{ s.http }}</span>
+                        {% else %}
+                            <span class="badge error">{{ s.http }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge neutral">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if s.https and s.https not in ('no_response',) %}
+                        {% if s.https | int(-1) >= 200 and s.https | int(-1) < 400 %}
+                            <span class="badge ok">{{ s.https }}</span>
+                        {% elif s.https | int(-1) >= 400 %}
+                            <span class="badge warn">{{ s.https }}</span>
+                        {% else %}
+                            <span class="badge error">{{ s.https }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge neutral">—</span>
+                    {% endif %}
+                </td>
+                <td>{{ s.tls_version or '—' }}</td>
+                <td>{{ s.certificate or '—' }}</td>
+                <td>{{ s.banner or '—' }}</td>
+                <td>
+                    {% if s.possible_observations %}
+                    <ul class="obs-list">
+                        {% for o in s.possible_observations %}
+                        <li>{{ o }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    AutoInfraRecon — For Authorized Penetration Testing Only
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+# AutoInfraRecon — Target List
+# One IP address per line.  Blank lines and lines starting with # are ignored.
+
+# Example AWS hosts (replace with authorized targets)
+# 18.200.100.50
+# 54.210.55.10
+# 44.230.80.20
+
+# Localhost (for testing)
+127.0.0.1

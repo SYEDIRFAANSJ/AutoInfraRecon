@@ -1,0 +1,42 @@
+# ============================================================================
+# AutoInfraRecon — Configuration
+# ============================================================================
+# All settings can be overridden via CLI flags.
+
+# ---------------------------------------------------------------------------
+# General
+# ---------------------------------------------------------------------------
+threads: 10                # Worker threads (1, 5, 10, 20, 50)
+timeout: 120               # Default command timeout in seconds
+output_dir: "reports"      # Base output directory
+retry_count: 2             # Retries on transient failures
+
+# ---------------------------------------------------------------------------
+# Scan Toggles  (true / false)
+# ---------------------------------------------------------------------------
+scans:
+  ping: true
+  dns: true
+  tcp_full: true
+  service_detection: true
+  version_trace: true
+  http_nse: true
+  curl: true
+  openssl: true
+  netcat: true
+  os_detection: true
+  traceroute: true
+  tracepath: true
+
+# ---------------------------------------------------------------------------
+# Nmap Tuning
+# ---------------------------------------------------------------------------
+nmap:
+  max_rate: 5000           # --max-rate for full TCP scan
+  extra_args: ""           # Additional nmap flags (applied globally)
+
+# ---------------------------------------------------------------------------
+# Logging
+# ---------------------------------------------------------------------------
+log_level: "INFO"          # DEBUG, INFO, WARNING, ERROR, CRITICAL
+log_file: "logs/scan.log"
